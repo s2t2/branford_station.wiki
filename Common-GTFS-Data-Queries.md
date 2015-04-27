@@ -23,3 +23,27 @@ JOIN (
 ) lm ON lm.feed_id = f.id
 JOIN feed_versions v ON lm.feed_id = v.feed_id AND v.last_modified_at = lm.feed_last_modified_at
 ````
+
+How to get destination_stop_identifier for a given departure?
+
+```` sql
+SELECT
+/*
+ t.id AS trip_id
+ ,t.identifier
+ ,t.route_identifier
+ ,t.service_identifier
+ ,st.id AS stop_time_id
+ ,st.trip_identifier
+ ,st.stop_identifier
+ ,st.stop_sequence
+ ,st.arrival_time
+ ,st.departure_time
+ */
+ st.stop_identifier
+FROM trip_versions t
+JOIN stop_time_versions st ON st.trip_identifier = t.identifier
+WHERE t.id = 1
+ORDER BY stop_sequence DESC
+LIMIT 1
+````
