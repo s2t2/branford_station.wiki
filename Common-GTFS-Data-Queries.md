@@ -32,9 +32,9 @@ How to identify upcoming departures from a given station?
 SELECT
   -- now(),
   curtime()
-  ,@@system_time_zone
+  ,@@system_time_zone -- todo: convert to timezone of departure stop
   ,"..." AS stop_time_zone -- todo: get timezone of the departure stop
-  ,t.route_identifier
+  ,r.long_name AS route_name
   ,t.identifier AS trip_name
   ,t.service_identifier
   ,t.headsign
@@ -46,11 +46,13 @@ SELECT
 FROM stop_versions s
 JOIN stop_time_versions st ON st.stop_identifier = s.identifier
 JOIN trip_versions t ON t.identifier = st.trip_identifier
+JOIN route_versions r ON r.identifier = t.route_identifier
 WHERE s.id = 174
   AND t.service_identifier = "WE" #todo: find out what this should be dynamically based on today's date or day of week
   -- AND time_to_sec(st.departure_time) >= time_to_sec(now())
 HAVING is_upcoming
 ORDER BY time_to_sec(st.departure_time)
+
 ````
 
 How to get destination_stop_identifier for a given departure?
