@@ -2,7 +2,7 @@ This document lists feeds that violate GTFS and the nature of the violoation(s).
 
 ## Violation Types
 
-### Missing Etags
+### Missing Feed Source Etag
  + BART
 
 ### Missing Route Short Names
