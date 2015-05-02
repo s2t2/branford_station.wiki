@@ -24,6 +24,35 @@ JOIN (
 JOIN feed_versions v ON lm.feed_id = v.feed_id AND v.last_modified_at = lm.feed_last_modified_at
 ````
 
+How to identify upcoming departures from a given station?
+
+```` sql
+-- what are the upcoming departures at branford station?
+
+SELECT
+  -- now(),
+  curtime()
+  ,@@system_time_zone
+  ,"..." AS stop_time_zone -- todo: get timezone of the departure stop
+  ,t.route_identifier
+  ,t.identifier AS trip_name
+  ,t.service_identifier
+  ,t.headsign
+  ,s.name AS departure_stop
+  ,"..." AS destination_stop -- todo: get Destination Stop Name
+  ,st.arrival_time
+  ,st.departure_time
+  ,time_to_sec(st.departure_time) >= time_to_sec(now()) AS is_upcoming
+FROM stop_versions s
+JOIN stop_time_versions st ON st.stop_identifier = s.identifier
+JOIN trip_versions t ON t.identifier = st.trip_identifier
+WHERE s.id = 174
+  AND t.service_identifier = "WE" #todo: find out what this should be dynamically based on today's date or day of week
+  -- AND time_to_sec(st.departure_time) >= time_to_sec(now())
+HAVING is_upcoming
+ORDER BY time_to_sec(st.departure_time)
+````
+
 How to get destination_stop_identifier for a given departure?
 
 ```` sql
