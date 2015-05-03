@@ -115,18 +115,27 @@ SELECT
   ,t.service_identifier
   ,t.headsign
   ,s.name AS departure_stop
-  ,"..." AS destination_stop -- todo: get Destination Stop Name
+  ,"todo" AS destination_stop
   ,st.arrival_time
   ,st.departure_time
-  ,time_to_sec(st.departure_time) >= time_to_sec(now()) AS is_upcoming
 FROM stop_versions s
-JOIN stop_time_versions st ON st.stop_identifier = s.identifier
-JOIN trip_versions t ON t.identifier = st.trip_identifier
-JOIN route_versions r ON r.identifier = t.route_identifier
+JOIN stop_time_versions st ON st.stop_identifier = s.identifier AND st.version_id = s.version_id
+JOIN trip_versions t ON t.identifier = st.trip_identifier AND t.version_id = st.version_id
+JOIN route_versions r ON r.identifier = t.route_identifier AND r.version_id = t.version_id
+JOIN calendar_versions c ON c.service_identifier = t.service_identifier AND c.version_id = t.version_id
+  AND curdate() BETWEEN str_to_date(c.start_date, '%Y%m%d') AND str_to_date(c.end_date, '%Y%m%d')
+  AND CASE 
+    WHEN lower(dayname(curdate())) = "monday" THEN monday
+    WHEN lower(dayname(curdate())) = "tuesday" THEN tuesday
+    WHEN lower(dayname(curdate())) = "wednesday" THEN wednesday
+    WHEN lower(dayname(curdate())) = "thursday" THEN thursday
+    WHEN lower(dayname(curdate())) = "friday" THEN friday
+    WHEN lower(dayname(curdate())) = "saturday" THEN saturday
+    WHEN lower(dayname(curdate())) = "sunday" THEN sunday
+    ELSE "ERROR"
+   END = 1
 WHERE s.id = 174
-  AND t.service_identifier = "WE" #todo: find out what this should be dynamically based on today's date or day of week
-  -- AND time_to_sec(st.departure_time) >= time_to_sec(now())
-HAVING is_upcoming
+  AND time_to_sec(st.departure_time) >= time_to_sec(now())
 ORDER BY time_to_sec(st.departure_time)
 
 ````
