@@ -24,11 +24,64 @@ JOIN (
 JOIN feed_versions v ON lm.feed_id = v.feed_id AND v.last_modified_at = lm.feed_last_modified_at
 ````
 
-How to identify upcoming departures from a given station?
+How to get destination_stop_identifier for a given departure?
 
 ```` sql
--- what are the upcoming departures at branford station?
+SELECT
+/*
+ t.id AS trip_id
+ ,t.identifier
+ ,t.route_identifier
+ ,t.service_identifier
+ ,st.id AS stop_time_id
+ ,st.trip_identifier
+ ,st.stop_identifier
+ ,st.stop_sequence
+ ,st.arrival_time
+ ,st.departure_time
+ */
+ st.stop_identifier
+FROM trip_versions t
+JOIN stop_time_versions st ON st.trip_identifier = t.identifier
+WHERE t.id = 1
+ORDER BY stop_sequence DESC
+LIMIT 1
+````
 
+Which services are running today?
+
+```` sql
+SELECT
+  curdate() AS today
+  ,lower(dayname(curdate())) AS today_name
+  ,c.service_identifier
+  ,str_to_date(c.start_date, '%Y%m%d') AS start_on
+  ,str_to_date(c.end_date, '%Y%m%d') AS end_on
+  ,c.monday
+  ,c.tuesday
+  ,c.wednesday
+  ,c.thursday
+  ,c.friday
+  ,c.saturday
+  ,c.sunday
+  ,CASE 
+    WHEN lower(dayname(curdate())) = "monday" THEN monday
+    WHEN lower(dayname(curdate())) = "tuesday" THEN tuesday
+    WHEN lower(dayname(curdate())) = "wednesday" THEN wednesday
+    WHEN lower(dayname(curdate())) = "thursday" THEN thursday
+    WHEN lower(dayname(curdate())) = "friday" THEN friday
+    WHEN lower(dayname(curdate())) = "saturday" THEN saturday
+    WHEN lower(dayname(curdate())) = "sunday" THEN sunday
+    ELSE "ERROR"
+   END day_name_matcher
+FROM calendar_versions c
+HAVING today BETWEEN start_on AND end_on -- this is technically unnecessary if only querying "latest versions"
+  AND day_name_matcher = 1
+````
+
+What are the upcoming departures from a given station?
+
+```` sql
 SELECT
   -- now(),
   curtime()
@@ -53,28 +106,4 @@ WHERE s.id = 174
 HAVING is_upcoming
 ORDER BY time_to_sec(st.departure_time)
 
-````
-
-How to get destination_stop_identifier for a given departure?
-
-```` sql
-SELECT
-/*
- t.id AS trip_id
- ,t.identifier
- ,t.route_identifier
- ,t.service_identifier
- ,st.id AS stop_time_id
- ,st.trip_identifier
- ,st.stop_identifier
- ,st.stop_sequence
- ,st.arrival_time
- ,st.departure_time
- */
- st.stop_identifier
-FROM trip_versions t
-JOIN stop_time_versions st ON st.trip_identifier = t.identifier
-WHERE t.id = 1
-ORDER BY stop_sequence DESC
-LIMIT 1
 ````
