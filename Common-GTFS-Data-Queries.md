@@ -48,6 +48,29 @@ ORDER BY stop_sequence DESC
 LIMIT 1
 ````
 
+OR...
+
+```` sql
+-- row per trip per destination stop (8369 rows? why more than 7799?) -- there is a bug in the feed consumer...
+SELECT
+  mss.*
+  ,st.stop_identifier AS destination_stop_identifer
+  ,s.name
+FROM (
+    -- row per trip (7799 rows)
+    SELECT 
+	  t.version_id
+	  ,t.id AS trip_id
+	  ,t.identifier AS trip_identifier
+	  ,max(st.stop_sequence) AS max_stop_sequence
+	FROM trip_versions t
+	JOIN stop_time_versions st ON st.trip_identifier = t.identifier AND st.version_id = t.version_id
+	GROUP BY 1,2,3
+) mss
+JOIN stop_time_versions st ON mss.version_id = st.version_id AND mss.trip_identifier = st.trip_identifier AND mss.max_stop_sequence = st.stop_sequence
+JOIN stop_versions s ON s.version_id = st.version_id AND s.identifier = st.stop_identifier
+````
+
 Which services are running today?
 
 ```` sql
