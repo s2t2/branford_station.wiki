@@ -1,4 +1,4 @@
-This document lists feeds that violate GTFS and the nature of the violoation(s). This process should be automated.
+This document lists feeds that violate GTFS and the nature of the violoation(s). The process of managing this list should be automated.
 
 ## Suggestion Violations
 
